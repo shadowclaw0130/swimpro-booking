@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swimming Lessons | Book Your Session</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #03045e;
+      --blue:    #0077b6;
+      --ocean:   #0096c7;
+      --aqua:    #00b4d8;
+      --sky:     #48cae4;
+      --mist:    #90e0ef;
+      --foam:    #caf0f8;
+      --pale:    #f0f9ff;
+      --white:   #ffffff;
+      --gray-50: #f9fafb;
+      --gray-100:#f3f4f6;
+      --gray-200:#e5e7eb;
+      --gray-300:#d1d5db;
+      --gray-500:#6b7280;
+      --gray-700:#374151;
+      --gray-900:#111827;
+      --green:   #10b981;
+      --red:     #ef4444;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow:    0 4px 16px rgba(0,119,182,.12);
+      --shadow-lg: 0 20px 48px rgba(0,119,182,.18);
+      --radius:    16px;
+      --radius-sm: 10px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--pale); color: var(--gray-900); line-height: 1.6; }
+
+    /* ─── NAV ─── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 40px;
+      backdrop-filter: blur(16px);
+      background: rgba(3,4,94,.55);
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      transition: background .3s; gap: 16px;
+    }
+    .nav-brand { color: #fff; font-weight: 800; font-size: 1.25rem; letter-spacing: -.5px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .nav-brand span { font-weight: 300; opacity: .8; }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-cta {
+      padding: 10px 24px; border-radius: 50px;
+      background: linear-gradient(135deg, var(--aqua), var(--sky));
+      color: #fff; font-weight: 600; font-size: .9rem; text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 14px rgba(0,180,216,.4);
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,180,216,.5); }
+    .nav-link-plain {
+      color: rgba(255,255,255,.8); font-size: .85rem; font-weight: 600; text-decoration: none;
+      transition: color .2s; padding: 6px 12px; border-radius: 8px;
+    }
+    .nav-link-plain:hover { color: #fff; background: rgba(255,255,255,.1); }
+    .nav-user-name { color: rgba(255,255,255,.85); font-size: .85rem; font-weight: 600; }
+    .btn-nav-logout {
+      background: none; border: 1px solid rgba(255,255,255,.25); color: rgba(255,255,255,.7);
+      padding: 7px 16px; border-radius: 50px; font-size: .82rem; font-weight: 600; cursor: pointer;
+      transition: all .2s; font-family: inherit;
+    }
+    .btn-nav-logout:hover { background: rgba(255,255,255,.1); color: #fff; }
+    /* My Bookings section */
+    .my-bookings-section { background: var(--white); }
+    .my-bk-grid { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; }
+    .my-bk-card {
+      background: var(--pale); border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
+      padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      transition: box-shadow .2s;
+    }
+    .my-bk-card:hover { box-shadow: var(--shadow); }
+    .my-bk-card.past { opacity: .55; }
+    .my-bk-date { font-weight: 700; color: var(--navy); font-size: .95rem; }
+    .my-bk-meta { font-size: .82rem; color: var(--gray-500); margin-top: 5px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .my-bk-price { font-size: 1.1rem; font-weight: 900; color: var(--ocean); flex-shrink: 0; }
+    .no-bk-msg { text-align: center; padding: 40px; color: var(--gray-400); font-size: .95rem; }
+    .upcoming-label { font-size: .78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; margin-top: 24px; }
+    .upcoming-label:first-child { margin-top: 0; }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; min-height: 100vh;
+      background: linear-gradient(160deg, var(--navy) 0%, #014f86 50%, var(--ocean) 100%);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; text-align: center; padding: 120px 24px 160px;
+    }
+
+    /* Animated bubbles */
+    .bubbles { position: absolute; inset: 0; pointer-events: none; }
+    .bubble {
+      position: absolute; bottom: -80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(0) scale(1);   opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: .6; }
+      100% { transform: translateY(-110vh) scale(1.4); opacity: 0; }
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 760px; }
+    .hero-badge {
+      display: inline-block; padding: 7px 20px; border-radius: 50px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+      color: var(--foam); font-size: .85rem; font-weight: 600; letter-spacing: .5px;
+      margin-bottom: 28px; backdrop-filter: blur(8px);
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 900; color: #fff;
+      line-height: 1.1; letter-spacing: -2px; margin-bottom: 24px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--aqua), var(--sky));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub { font-size: 1.15rem; color: rgba(255,255,255,.75); max-width: 520px; margin: 0 auto 40px; font-weight: 400; }
+    .hero-stats { display: flex; gap: 40px; justify-content: center; margin-bottom: 44px; }
+    .stat-num { display: block; font-size: 2rem; font-weight: 800; color: #fff; line-height: 1; }
+    .stat-label { font-size: .8rem; color: rgba(255,255,255,.55); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+    .hero-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 36px; border-radius: 50px;
+      background: linear-gradient(135deg, var(--aqua) 0%, var(--sky) 100%);
+      color: #fff; font-weight: 700; font-size: 1rem; text-decoration: none;
+      box-shadow: 0 8px 28px rgba(0,180,216,.45);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .hero-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(0,180,216,.55); }
+    .hero-btn svg { width: 18px; height: 18px; transition: transform .25s; }
+    .hero-btn:hover svg { transform: translateX(4px); }
+
+    /* Wave cut-out */
+    .hero-wave { position: absolute; bottom: -2px; left: 0; right: 0; line-height: 0; }
+    .hero-wave svg { width: 100%; height: 80px; }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 96px 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-tag { text-align: center; font-size: .8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--aqua); margin-bottom: 12px; }
+    .section-title { text-align: center; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; color: var(--navy); letter-spacing: -1px; margin-bottom: 14px; }
+    .section-sub { text-align: center; color: var(--gray-500); font-size: 1.05rem; max-width: 520px; margin: 0 auto 56px; }
+
+    /* ─── PRICING ─── */
+    .pricing { background: var(--white); }
+    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 760px; margin: 0 auto; }
+    @media(max-width:600px){ .pricing-grid { grid-template-columns: 1fr; } }
+
+    .pricing-card {
+      position: relative; border-radius: var(--radius); padding: 44px 36px;
+      background: var(--white); border: 2px solid var(--gray-100);
+      box-shadow: var(--shadow); text-align: center;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      cursor: pointer;
+    }
+    .pricing-card:hover, .pricing-card.selected {
+      transform: translateY(-6px); box-shadow: var(--shadow-lg);
+      border-color: var(--aqua);
+    }
+    .pricing-card.featured { border-color: var(--aqua); background: linear-gradient(160deg, #f0f9ff 0%, #fff 60%); }
+    .pricing-card.featured .recommended {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--aqua), var(--sky));
+      color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: 1px;
+      padding: 5px 18px; border-radius: 50px; white-space: nowrap;
+    }
+    .pricing-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .pricing-card h3 { font-size: 1.25rem; font-weight: 700; color: var(--gray-900); margin-bottom: 18px; }
+    .price { font-size: 3.2rem; font-weight: 900; color: var(--navy); line-height: 1; }
+    .price sup { font-size: 1.4rem; font-weight: 700; vertical-align: top; margin-top: 12px; }
+    .price-label { font-size: .85rem; color: var(--gray-500); margin-top: 6px; margin-bottom: 28px; }
+    .pricing-features { list-style: none; text-align: left; margin-bottom: 32px; }
+    .pricing-features li { padding: 7px 0; font-size: .9rem; color: var(--gray-700); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--gray-100); }
+    .pricing-features li:last-child { border: none; }
+    .pricing-features li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+    .btn-select {
+      width: 100%; padding: 14px; border-radius: 50px; border: 2px solid var(--aqua);
+      background: transparent; color: var(--ocean); font-weight: 700; font-size: .95rem;
+      cursor: pointer; transition: all .22s; letter-spacing: .3px;
+    }
+    .btn-select:hover, .pricing-card.selected .btn-select {
+      background: linear-gradient(135deg, var(--aqua), var(--sky));
+      border-color: transparent; color: #fff;
+      box-shadow: 0 6px 20px rgba(0,180,216,.35);
+    }
+
+    /* ─── BOOKING ─── */
+    .booking { background: var(--pale); }
+
+    /* Progress steps */
+    .steps { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 56px; flex-wrap: wrap; gap: 0; }
+    .step-item { display: flex; align-items: center; gap: 0; }
+    .step-circle {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .85rem;
+      border: 2px solid var(--gray-200); background: #fff; color: var(--gray-400);
+      transition: all .3s;
+    }
+    .step-circle.active { border-color: var(--aqua); background: var(--aqua); color: #fff; box-shadow: 0 4px 14px rgba(0,180,216,.4); }
+    .step-circle.done { border-color: var(--green); background: var(--green); color: #fff; }
+    .step-label { margin-left: 10px; font-size: .82rem; font-weight: 600; color: var(--gray-400); white-space: nowrap; }
+    .step-label.active { color: var(--ocean); }
+    .step-label.done { color: var(--green); }
+    .step-connector { width: 48px; height: 2px; background: var(--gray-200); margin: 0 8px; transition: background .3s; }
+    .step-connector.done { background: var(--green); }
+    @media(max-width:600px){ .step-connector { width: 24px; } .step-label { display: none; } }
+
+    /* Booking panels */
+    .booking-panel { display: none; animation: fadeSlide .35s ease; }
+    .booking-panel.active { display: block; }
+    @keyframes fadeSlide { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+    .panel-card {
+      background: #fff; border-radius: var(--radius); padding: 40px;
+      box-shadow: var(--shadow); border: 1px solid var(--gray-100);
+      max-width: 860px; margin: 0 auto 28px;
+    }
+    .panel-heading { font-size: 1.3rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .panel-sub { color: var(--gray-500); font-size: .9rem; margin-bottom: 32px; }
+
+    /* Duration pick in booking */
+    .dur-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dur-card {
+      border: 2px solid var(--gray-200); border-radius: var(--radius-sm); padding: 24px;
+      cursor: pointer; text-align: center; transition: all .22s;
+      background: var(--gray-50);
+    }
+    .dur-card:hover { border-color: var(--sky); background: #f0f9ff; }
+    .dur-card.selected { border-color: var(--aqua); background: linear-gradient(135deg,#f0f9ff,#e0f5fc); box-shadow: 0 4px 14px rgba(0,180,216,.2); }
+    .dur-card .dur-icon { font-size: 2rem; margin-bottom: 10px; }
+    .dur-card .dur-time { font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+    .dur-card .dur-price { font-size: 1.6rem; font-weight: 900; color: var(--ocean); margin: 6px 0 2px; }
+    .dur-card .dur-each { font-size: .8rem; color: var(--gray-500); }
+
+    /* Calendar */
+    .cal-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    @media(max-width:700px){ .cal-wrap { grid-template-columns: 1fr; } }
+    .calendar-box { background: var(--gray-50); border-radius: var(--radius-sm); padding: 24px; border: 1px solid var(--gray-200); }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .cal-title { font-weight: 700; font-size: 1rem; color: var(--navy); }
+    .cal-nav { background: none; border: 1px solid var(--gray-200); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--gray-500); transition: all .2s; }
+    .cal-nav:hover { border-color: var(--aqua); color: var(--ocean); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-day-label { text-align: center; font-size: .7rem; font-weight: 700; color: var(--gray-400); padding: 4px 0; text-transform: uppercase; }
+    .cal-day {
+      aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: .82rem; font-weight: 500; cursor: pointer; transition: all .18s; position: relative;
+    }
+    .cal-day.empty { cursor: default; }
+    .cal-day.past { color: var(--gray-300); cursor: not-allowed; }
+    .cal-day.unavailable { color: var(--gray-300); cursor: not-allowed; }
+    .cal-day.available { color: var(--gray-700); }
+    .cal-day.available:hover { background: var(--foam); color: var(--ocean); }
+    .cal-day.selected { background: var(--aqua) !important; color: #fff !important; font-weight: 700; box-shadow: 0 4px 12px rgba(0,180,216,.4); }
+    .cal-day.has-slots::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--green); }
+    .cal-day.selected::after { background: rgba(255,255,255,.7); }
+
+    /* Time slots */
+    .slots-box { min-height: 240px; }
+    .slots-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 200px; color: var(--gray-400); font-size: .95rem; }
+    .slots-empty span { font-size: 2.5rem; margin-bottom: 12px; }
+    .slots-date-label { font-weight: 700; color: var(--navy); font-size: .95rem; margin-bottom: 16px; }
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+    .time-chip {
+      padding: 11px 8px; border-radius: 10px; text-align: center; font-size: .82rem; font-weight: 600;
+      border: 2px solid var(--gray-200); background: #fff; cursor: pointer; transition: all .18s;
+    }
+    .time-chip .chip-time { color: var(--gray-700); display: block; }
+    .time-chip .chip-dur { color: var(--gray-400); font-size: .72rem; display: block; margin-top: 2px; }
+    .time-chip:not(.booked):hover { border-color: var(--aqua); background: #f0f9ff; }
+    .time-chip:not(.booked):hover .chip-time { color: var(--ocean); }
+    .time-chip.selected { border-color: var(--aqua); background: linear-gradient(135deg,var(--aqua),var(--sky)); }
+    .time-chip.selected .chip-time, .time-chip.selected .chip-dur { color: #fff; }
+    .time-chip.booked { background: var(--gray-100); border-color: var(--gray-200); cursor: not-allowed; opacity: .6; }
+    .time-chip.booked .chip-time { color: var(--gray-400); text-decoration: line-through; }
+    .time-chip.booked .chip-dur { color: var(--red); font-weight: 600; }
+
+    /* Location */
+    .loc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width:600px){ .loc-grid { grid-template-columns: 1fr; } }
+    .loc-card {
+      border: 2px solid var(--gray-200); border-radius: var(--radius-sm); padding: 28px 24px;
+      cursor: pointer; transition: all .22s; background: var(--gray-50);
+    }
+    .loc-card:hover { border-color: var(--sky); background: #f0f9ff; }
+    .loc-card.selected { border-color: var(--aqua); background: linear-gradient(135deg,#f0f9ff,#e0f5fc); box-shadow: 0 4px 14px rgba(0,180,216,.2); }
+    .loc-icon { font-size: 2rem; margin-bottom: 14px; }
+    .loc-card h4 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .loc-card p { font-size: .85rem; color: var(--gray-500); line-height: 1.5; }
+    .loc-address-input {
+      margin-top: 28px; display: none;
+    }
+    .loc-address-input.show { display: block; animation: fadeSlide .25s ease; }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width:600px){ .form-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label { font-size: .85rem; font-weight: 600; color: var(--gray-700); }
+    .field input, .field textarea {
+      padding: 13px 16px; border-radius: var(--radius-sm);
+      border: 2px solid var(--gray-200); background: var(--gray-50);
+      font-family: inherit; font-size: .95rem; color: var(--gray-900);
+      transition: border-color .2s, box-shadow .2s; outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--aqua); box-shadow: 0 0 0 4px rgba(0,180,216,.1); background: #fff; }
+    .field input.error { border-color: var(--red); }
+    .field-full { grid-column: 1 / -1; }
+
+    /* Summary + Book */
+    .summary-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #fff 100%);
+      border: 2px solid var(--foam); border-radius: var(--radius-sm); padding: 28px;
+      margin-top: 28px; display: none;
+    }
+    .summary-card.show { display: block; animation: fadeSlide .3s ease; }
+    .summary-title { font-weight: 700; color: var(--navy); margin-bottom: 16px; font-size: .95rem; }
+    .summary-rows { display: grid; gap: 10px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; }
+    .summary-key { color: var(--gray-500); }
+    .summary-val { font-weight: 600; color: var(--gray-900); }
+    .summary-val.price-val { color: var(--ocean); font-size: 1.1rem; font-weight: 800; }
+    .summary-divider { height: 1px; background: var(--gray-200); margin: 8px 0; }
+
+    .btn-book {
+      width: 100%; padding: 18px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, var(--ocean), var(--aqua));
+      color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer;
+      margin-top: 24px; box-shadow: 0 8px 24px rgba(0,150,199,.35);
+      transition: transform .22s, box-shadow .22s; letter-spacing: .3px;
+    }
+    .btn-book:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0,150,199,.45); }
+    .btn-book:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .btn-back {
+      background: none; border: 2px solid var(--gray-200); color: var(--gray-500);
+      padding: 12px 28px; border-radius: 50px; font-weight: 600; font-size: .9rem;
+      cursor: pointer; margin-right: 12px; transition: all .2s;
+    }
+    .btn-back:hover { border-color: var(--gray-300); color: var(--gray-700); }
+    .btn-next {
+      background: linear-gradient(135deg, var(--aqua), var(--sky));
+      border: none; color: #fff; padding: 12px 32px; border-radius: 50px;
+      font-weight: 700; font-size: .95rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,180,216,.35); transition: all .22s;
+    }
+    .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,180,216,.45); }
+    .btn-next:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .nav-btns { display: flex; align-items: center; justify-content: flex-end; margin-top: 28px; }
+
+    .error-msg { background: #fef2f2; border: 1px solid #fecaca; color: var(--red); padding: 12px 18px; border-radius: 10px; font-size: .88rem; font-weight: 500; margin-top: 16px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* ─── SUCCESS MODAL ─── */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(3,4,94,.6); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .modal-bg.show { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff; border-radius: 24px; padding: 52px 48px; max-width: 520px; width: 100%;
+      text-align: center; box-shadow: 0 32px 80px rgba(3,4,94,.3);
+      transform: scale(.92) translateY(20px); transition: transform .35s ease;
+    }
+    .modal-bg.show .modal { transform: scale(1) translateY(0); }
+    .modal-icon { font-size: 4rem; margin-bottom: 20px; animation: pop .4s ease .1s both; }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    .modal h2 { font-size: 1.8rem; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+    .modal p { color: var(--gray-500); margin-bottom: 28px; font-size: .95rem; }
+    .modal-details { background: var(--pale); border-radius: var(--radius-sm); padding: 24px; text-align: left; margin-bottom: 28px; }
+    .modal-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: .88rem; border-bottom: 1px solid var(--gray-100); }
+    .modal-row:last-child { border: none; }
+    .modal-row span:first-child { color: var(--gray-500); }
+    .modal-row span:last-child { font-weight: 600; color: var(--gray-900); }
+    .btn-close {
+      padding: 14px 36px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, var(--aqua), var(--sky));
+      color: #fff; font-weight: 700; font-size: .95rem; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,180,216,.35); transition: all .22s;
+    }
+    .btn-close:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,180,216,.45); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--navy); color: rgba(255,255,255,.65);
+      padding: 48px 24px; text-align: center;
+    }
+    footer .footer-brand { color: #fff; font-weight: 800; font-size: 1.2rem; margin-bottom: 10px; }
+    footer p { font-size: .88rem; margin-bottom: 6px; }
+    footer a { color: var(--sky); text-decoration: none; }
+    .footer-divider { height: 1px; background: rgba(255,255,255,.1); max-width: 400px; margin: 24px auto; }
+
+    /* Loading spinner */
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--foam); border-top-color: var(--aqua); border-radius: 50%; animation: spin .8s linear infinite; margin: 40px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">🏊 <span>Swim</span>Pro</div>
+  <div class="nav-right" id="nav-auth">
+    <!-- populated by JS -->
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="bubbles" id="bubbles"></div>
+  <div class="hero-content">
+    <div class="hero-badge">📍 Toronto's Premier Swim Coach</div>
+    <h1>Swim with<br><em>Confidence</em></h1>
+    <p class="hero-sub">Professional 1-on-1 swimming lessons for all ages & skill levels. Book your session in under 2 minutes.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">500+</span>
+        <span class="stat-label">Students Taught</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">10+</span>
+        <span class="stat-label">Years Experience</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">⭐ 5.0</span>
+        <span class="stat-label">Avg. Rating</span>
+      </div>
+    </div>
+    <a class="hero-btn" href="#booking">
+      Book Your Lesson
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+  <div class="hero-wave">
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,40 C180,80 360,0 540,40 C720,80 900,0 1080,40 C1260,80 1380,20 1440,40 L1440,80 L0,80 Z" fill="#ffffff" opacity="0.15"/>
+      <path d="M0,56 C200,16 400,76 600,48 C800,20 1000,68 1200,44 C1320,30 1400,60 1440,56 L1440,80 L0,80 Z" fill="#f0f9ff"/>
+    </svg>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Choose Your Lesson Length</h2>
+    <p class="section-sub">Both sessions include personalized coaching, technique feedback, and a post-session summary.</p>
+    <div class="pricing-grid">
+
+      <div class="pricing-card" id="pc-30" onclick="jumpToBooking(30)">
+        <div class="pricing-icon">⏱️</div>
+        <h3>30-Minute Lesson</h3>
+        <div class="price"><sup>$</sup>40</div>
+        <p class="price-label">per session</p>
+        <ul class="pricing-features">
+          <li>Focused skill training</li>
+          <li>Technique correction</li>
+          <li>Perfect for beginners</li>
+          <li>Personalized drills</li>
+        </ul>
+        <button class="btn-select">Select & Book →</button>
+      </div>
+
+      <div class="pricing-card featured" id="pc-60" onclick="jumpToBooking(60)">
+        <div class="recommended">⭐ Most Popular</div>
+        <div class="pricing-icon">🏊</div>
+        <h3>60-Minute Lesson</h3>
+        <div class="price"><sup>$</sup>60</div>
+        <p class="price-label">per session</p>
+        <ul class="pricing-features">
+          <li>Comprehensive training</li>
+          <li>Multiple stroke techniques</li>
+          <li>Advanced skill building</li>
+          <li>Endurance coaching</li>
+          <li>Best value for progress</li>
+        </ul>
+        <button class="btn-select">Select & Book →</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="booking" id="booking">
+  <div class="container">
+    <div class="section-tag">Book Online</div>
+    <h2 class="section-title">Reserve Your Spot</h2>
+    <p class="section-sub">Pick a time that works for you — spots fill fast!</p>
+
+    <!-- Steps progress -->
+    <div class="steps" id="steps">
+      <div class="step-item">
+        <div class="step-circle active" id="sc-1">1</div>
+        <div class="step-label active" id="sl-1">Duration</div>
+      </div>
+      <div class="step-connector" id="conn-1"></div>
+      <div class="step-item">
+        <div class="step-circle" id="sc-2">2</div>
+        <div class="step-label" id="sl-2">Date & Time</div>
+      </div>
+      <div class="step-connector" id="conn-2"></div>
+      <div class="step-item">
+        <div class="step-circle" id="sc-3">3</div>
+        <div class="step-label" id="sl-3">Location</div>
+      </div>
+      <div class="step-connector" id="conn-3"></div>
+      <div class="step-item">
+        <div class="step-circle" id="sc-4">4</div>
+        <div class="step-label" id="sl-4">Your Info</div>
+      </div>
+    </div>
+
+    <!-- STEP 1: Duration -->
+    <div class="booking-panel active" id="panel-1">
+      <div class="panel-card">
+        <div class="panel-heading">Choose Your Lesson Duration</div>
+        <div class="panel-sub">Select the lesson length that suits you best.</div>
+        <div class="dur-grid">
+          <div class="dur-card" id="dur-30" onclick="selectDuration(30)">
+            <div class="dur-icon">⏱️</div>
+            <div class="dur-time">30 Minutes</div>
+            <div class="dur-price">$40</div>
+            <div class="dur-each">per session</div>
+          </div>
+          <div class="dur-card" id="dur-60" onclick="selectDuration(60)">
+            <div class="dur-icon">🏊</div>
+            <div class="dur-time">60 Minutes</div>
+            <div class="dur-price">$60</div>
+            <div class="dur-each">per session</div>
+          </div>
+        </div>
+        <div class="nav-btns">
+          <button class="btn-next" id="btn-next-1" disabled onclick="goStep(2)">Choose a Date →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Date & Time -->
+    <div class="booking-panel" id="panel-2">
+      <div class="panel-card">
+        <div class="panel-heading">Pick a Date & Time</div>
+        <div class="panel-sub">Available slots update in real time — grayed-out times are already booked.</div>
+        <div id="slots-loading"><div class="spinner"></div></div>
+        <div class="cal-wrap" id="cal-wrap" style="display:none">
+          <div>
+            <div class="calendar-box">
+              <div class="cal-header">
+                <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+                <div class="cal-title" id="cal-title"></div>
+                <button class="cal-nav" onclick="changeMonth(1)">›</button>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+            </div>
+          </div>
+          <div class="slots-box" id="slots-box">
+            <div class="slots-empty"><span>📅</span>Select a date to see available times</div>
+          </div>
+        </div>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="goStep(1)">← Back</button>
+          <button class="btn-next" id="btn-next-2" disabled onclick="goStep(3)">Choose Location →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Location -->
+    <div class="booking-panel" id="panel-3">
+      <div class="panel-card">
+        <div class="panel-heading">Where Would You Like Your Lesson?</div>
+        <div class="panel-sub">We come to you, or meet at the instructor's pool — your choice!</div>
+        <div class="loc-grid">
+          <div class="loc-card" id="loc-instructor" onclick="selectLocation('instructor')">
+            <div class="loc-icon">🏊</div>
+            <h4>Instructor's Pool</h4>
+            <p>Come to my private pool at<br><strong>67 Ridge Drive<br>Toronto, Ontario</strong></p>
+          </div>
+          <div class="loc-card" id="loc-own" onclick="selectLocation('own')">
+            <div class="loc-icon">🏠</div>
+            <h4>Your Own Pool</h4>
+            <p>I'll come to you — just enter your pool address and I'll be there.</p>
+          </div>
+        </div>
+        <div class="loc-address-input" id="own-address-wrap">
+          <div class="field">
+            <label for="own-address">Your Pool Address</label>
+            <input type="text" id="own-address" placeholder="e.g. 123 Maple Street, Toronto, Ontario" />
+          </div>
+        </div>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="goStep(2)">← Back</button>
+          <button class="btn-next" id="btn-next-3" disabled onclick="goStep(4)">Enter Your Details →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Details + Confirm -->
+    <div class="booking-panel" id="panel-4">
+      <div class="panel-card">
+        <div class="panel-heading">Your Contact Details</div>
+        <div class="panel-sub">We'll send your booking confirmation to your email.</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-name">Full Name *</label>
+            <input type="text" id="f-name" placeholder="Jane Smith" />
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone Number *</label>
+            <input type="tel" id="f-phone" placeholder="(416) 555-0100" />
+          </div>
+          <div class="field field-full">
+            <label for="f-email">Email Address *</label>
+            <input type="email" id="f-email" placeholder="jane@example.com" />
+          </div>
+        </div>
+
+        <!-- Booking Summary -->
+        <div class="summary-card" id="summary-card">
+          <div class="summary-title">📋 Booking Summary</div>
+          <div class="summary-rows">
+            <div class="summary-row"><span class="summary-key">Duration</span><span class="summary-val" id="sum-duration">—</span></div>
+            <div class="summary-row"><span class="summary-key">Date</span><span class="summary-val" id="sum-date">—</span></div>
+            <div class="summary-row"><span class="summary-key">Time</span><span class="summary-val" id="sum-time">—</span></div>
+            <div class="summary-row"><span class="summary-key">Location</span><span class="summary-val" id="sum-location">—</span></div>
+            <div class="summary-divider"></div>
+            <div class="summary-row"><span class="summary-key">Total</span><span class="summary-val price-val" id="sum-price">—</span></div>
+          </div>
+        </div>
+
+        <div class="error-msg" id="form-error"></div>
+
+        <div class="nav-btns" style="flex-wrap:wrap; gap:12px;">
+          <button class="btn-back" onclick="goStep(3)">← Back</button>
+          <button class="btn-book" id="btn-book" onclick="submitBooking()">✓ Confirm Booking</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MY BOOKINGS (logged-in users only) -->
+<section class="my-bookings-section" id="my-bookings-section" style="display:none; padding:80px 24px;">
+  <div class="container">
+    <div class="section-tag">Your Account</div>
+    <h2 class="section-title">My Lessons</h2>
+    <p class="section-sub">All your upcoming and past swimming lessons in one place.</p>
+    <div class="my-bk-grid" id="my-bk-grid">
+      <div class="spinner" style="margin:32px auto"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">🏊 SwimPro</div>
+  <p>Professional swimming lessons in Toronto, Ontario</p>
+  <p>📍 67 Ridge Drive, Toronto, Ontario</p>
+  <div class="footer-divider"></div>
+  <p style="font-size:.8rem">© 2026 SwimPro. All rights reserved.</p>
+</footer>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h2>You're Booked!</h2>
+    <p>Your swimming lesson is confirmed. See you in the pool!</p>
+    <div class="modal-details" id="modal-details"></div>
+    <button class="btn-close" onclick="closeModal()">Done — Back to Home</button>
+  </div>
+</div>
+
+<script>
+  // ─── AUTH STATE ──────────────────────────────────────────────────────────
+  let currentUser = null;
+
+  async function fetchUser() {
+    try {
+      const res  = await fetch('/api/auth/me');
+      const data = await res.json();
+      currentUser = data.user;
+    } catch { currentUser = null; }
+    updateAuthUI();
+    if (currentUser) loadMyBookings();
+  }
+
+  function updateAuthUI() {
+    const nav = document.getElementById('nav-auth');
+    if (currentUser) {
+      nav.innerHTML = `
+        <span class="nav-user-name">Hi, ${currentUser.name.split(' ')[0]}! 👋</span>
+        ${currentUser.role === 'instructor'
+          ? `<a class="nav-link-plain" href="/instructor.html">📅 Portal</a>`
+          : `<a class="nav-link-plain" href="#my-bookings-section">My Lessons</a>`}
+        <button class="btn-nav-logout" onclick="logout()">Logout</button>
+      `;
+      document.getElementById('my-bookings-section').style.display = 'block';
+      // Pre-fill booking form name/email from account
+      if (document.getElementById('f-name') && !document.getElementById('f-name').value) {
+        document.getElementById('f-name').value  = currentUser.name;
+        document.getElementById('f-email').value = currentUser.email;
+      }
+    } else {
+      nav.innerHTML = `
+        <a class="nav-link-plain" href="/login.html">Sign In</a>
+        <a class="nav-cta" href="/login.html?tab=register">Create Account</a>
+      `;
+      document.getElementById('my-bookings-section').style.display = 'none';
+    }
+  }
+
+  async function logout() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    currentUser = null;
+    updateAuthUI();
+  }
+
+  async function loadMyBookings() {
+    try {
+      const res  = await fetch('/api/my-bookings');
+      const data = await res.json();
+      renderMyBookings(data);
+    } catch { document.getElementById('my-bk-grid').innerHTML = '<p class="no-bk-msg">Could not load bookings.</p>'; }
+  }
+
+  function renderMyBookings(bookings) {
+    const grid = document.getElementById('my-bk-grid');
+    const todayStr = new Date().toISOString().split('T')[0];
+    const upcoming = bookings.filter(b => b.date >= todayStr);
+    const past     = bookings.filter(b => b.date < todayStr);
+    if (!bookings.length) {
+      grid.innerHTML = '<p class="no-bk-msg">No lessons booked yet — book your first one above! 🏊</p>';
+      return;
+    }
+    let html = '';
+    if (upcoming.length) {
+      html += '<div class="upcoming-label">Upcoming Lessons</div>';
+      upcoming.forEach(b => { html += myBookingCard(b, false); });
+    }
+    if (past.length) {
+      html += '<div class="upcoming-label" style="margin-top:28px">Past Lessons</div>';
+      past.forEach(b => { html += myBookingCard(b, true); });
+    }
+    grid.innerHTML = html;
+  }
+
+  function myBookingCard(b, isPast) {
+    const d = new Date(b.date+'T12:00:00');
+    const dateLabel = d.toLocaleDateString('en-CA', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+    const [h, m] = b.time.split(':');
+    const hour = parseInt(h), ampm = hour>=12?'PM':'AM', h12 = hour>12?hour-12:(hour||12);
+    return `
+      <div class="my-bk-card ${isPast?'past':''}">
+        <div>
+          <div class="my-bk-date">${dateLabel}</div>
+          <div class="my-bk-meta">
+            <span>🕐 ${h12}:${m} ${ampm}</span>
+            <span>⏱ ${b.duration} min</span>
+            <span>📍 ${b.location==='instructor'?'67 Ridge Drive, Toronto':b.address}</span>
+          </div>
+        </div>
+        <div class="my-bk-price">$${b.price}</div>
+      </div>`;
+  }
+
+  // ─── STATE ───────────────────────────────────────────────────────────────
+  let allSlots = [];
+  let selectedDuration = null;
+  let selectedDate = null;
+  let selectedTime = null;
+  let selectedLocation = null;
+  let currentStep = 1;
+  let calYear, calMonth;
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  // ─── INIT ─────────────────────────────────────────────────────────────────
+  (function init() {
+    spawnBubbles();
+    calYear = today.getFullYear();
+    calMonth = today.getMonth();
+    fetchSlots();
+    fetchUser();
+  })();
+
+  // ─── BUBBLES ──────────────────────────────────────────────────────────────
+  function spawnBubbles() {
+    const container = document.getElementById('bubbles');
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = Math.random() * 60 + 16;
+      b.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random()*100}%;
+        animation-duration:${Math.random()*14+10}s;
+        animation-delay:${Math.random()*-20}s;
+        opacity:${Math.random()*0.4+0.1};
+      `;
+      container.appendChild(b);
+    }
+  }
+
+  // ─── FETCH SLOTS ──────────────────────────────────────────────────────────
+  async function fetchSlots() {
+    try {
+      const res = await fetch('/api/slots');
+      allSlots = await res.json();
+    } catch (e) {
+      allSlots = [];
+    } finally {
+      document.getElementById('slots-loading').style.display = 'none';
+      document.getElementById('cal-wrap').style.display = 'grid';
+      renderCalendar();
+    }
+  }
+
+  // ─── JUMP FROM PRICING SECTION ────────────────────────────────────────────
+  function jumpToBooking(dur) {
+    selectDuration(dur);
+    goStep(2);
+    document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ─── STEP NAV ─────────────────────────────────────────────────────────────
+  function goStep(n) {
+    document.getElementById(`panel-${currentStep}`).classList.remove('active');
+    document.getElementById(`panel-${n}`).classList.add('active');
+
+    // Update step indicators
+    for (let i = 1; i <= 4; i++) {
+      const circle = document.getElementById(`sc-${i}`);
+      const label  = document.getElementById(`sl-${i}`);
+      circle.classList.remove('active','done');
+      label.classList.remove('active','done');
+      if (i < n) { circle.classList.add('done'); circle.innerHTML='✓'; label.classList.add('done'); }
+      else if (i === n) { circle.classList.add('active'); circle.innerHTML=i; label.classList.add('active'); }
+      else { circle.innerHTML=i; }
+    }
+    for (let i = 1; i <= 3; i++) {
+      const conn = document.getElementById(`conn-${i}`);
+      conn.classList.toggle('done', i < n);
+    }
+
+    currentStep = n;
+    if (n === 4) updateSummary();
+    window.scrollTo({ top: document.getElementById('booking').offsetTop - 80, behavior: 'smooth' });
+  }
+
+  // ─── DURATION ─────────────────────────────────────────────────────────────
+  function selectDuration(dur) {
+    selectedDuration = dur;
+    selectedTime = null;
+    document.getElementById('dur-30').classList.toggle('selected', dur===30);
+    document.getElementById('dur-60').classList.toggle('selected', dur===60);
+    document.getElementById('btn-next-1').disabled = false;
+    if (selectedDate) renderTimeSlots();
+  }
+
+  // ─── CALENDAR ─────────────────────────────────────────────────────────────
+  function changeMonth(dir) {
+    calMonth += dir;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    if (calMonth < 0)  { calMonth = 11; calYear--; }
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('cal-title').textContent = `${months[calMonth]} ${calYear}`;
+
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = '';
+
+    // Day labels
+    ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-day-label'; el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+
+    // Empty cells
+    for (let i = 0; i < firstDay; i++) {
+      const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el);
+    }
+
+    // Get dates that have available slots for selected duration
+    const availDates = new Set(
+      allSlots
+        .filter(s => !s.booked && (!selectedDuration || s.duration === selectedDuration))
+        .map(s => s.date)
+    );
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const cellDate = new Date(calYear, calMonth, d);
+      const el = document.createElement('div');
+      el.textContent = d;
+      el.className = 'cal-day';
+
+      if (cellDate < today) {
+        el.classList.add('past');
+      } else if (availDates.has(dateStr)) {
+        el.classList.add('available','has-slots');
+        el.onclick = () => selectDate(dateStr, el);
+      } else {
+        el.classList.add('unavailable');
+      }
+
+      if (dateStr === selectedDate) el.classList.add('selected');
+      grid.appendChild(el);
+    }
+  }
+
+  function selectDate(dateStr, el) {
+    selectedDate = dateStr;
+    selectedTime = null;
+    document.getElementById('btn-next-2').disabled = true;
+    renderCalendar();
+    renderTimeSlots();
+  }
+
+  // ─── TIME SLOTS ───────────────────────────────────────────────────────────
+  function renderTimeSlots() {
+    const box = document.getElementById('slots-box');
+    if (!selectedDate) {
+      box.innerHTML = `<div class="slots-empty"><span>📅</span>Select a date to see available times</div>`;
+      return;
+    }
+
+    const daySlots = allSlots.filter(s =>
+      s.date === selectedDate && (!selectedDuration || s.duration === selectedDuration)
+    );
+
+    if (daySlots.length === 0) {
+      box.innerHTML = `<div class="slots-empty"><span>😔</span>No slots available on this date</div>`;
+      return;
+    }
+
+    const d = new Date(selectedDate + 'T12:00:00');
+    const label = d.toLocaleDateString('en-CA', { weekday:'long', month:'long', day:'numeric' });
+
+    box.innerHTML = `
+      <div class="slots-date-label">🗓 ${label}</div>
+      <div class="slots-grid" id="slots-grid"></div>
+    `;
+
+    const grid = document.getElementById('slots-grid');
+    daySlots.sort((a,b) => a.time.localeCompare(b.time)).forEach(slot => {
+      const chip = document.createElement('div');
+      chip.className = 'time-chip' + (slot.booked ? ' booked' : '') + (selectedTime === slot.id ? ' selected' : '');
+      const [h, m] = slot.time.split(':');
+      const hour = parseInt(h);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const h12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+      chip.innerHTML = `
+        <span class="chip-time">${h12}:${m} ${ampm}</span>
+        <span class="chip-dur">${slot.booked ? '🔒 Booked' : slot.duration + ' min'}</span>
+      `;
+      if (!slot.booked) {
+        chip.onclick = () => {
+          selectedTime = slot.id;
+          document.getElementById('btn-next-2').disabled = false;
+          renderTimeSlots();
+        };
+      }
+      grid.appendChild(chip);
+    });
+  }
+
+  // ─── LOCATION ─────────────────────────────────────────────────────────────
+  function selectLocation(type) {
+    selectedLocation = type;
+    document.getElementById('loc-instructor').classList.toggle('selected', type==='instructor');
+    document.getElementById('loc-own').classList.toggle('selected', type==='own');
+    document.getElementById('own-address-wrap').classList.toggle('show', type==='own');
+    document.getElementById('btn-next-3').disabled = false;
+  }
+
+  // ─── SUMMARY ──────────────────────────────────────────────────────────────
+  function updateSummary() {
+    const slot = allSlots.find(s => s.id === selectedTime);
+    if (!slot) return;
+
+    const d = new Date(slot.date + 'T12:00:00');
+    const dateLabel = d.toLocaleDateString('en-CA', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    const [h, m] = slot.time.split(':');
+    const hour = parseInt(h);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const h12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+    const timeLabel = `${h12}:${m} ${ampm}`;
+
+    const locLabel = selectedLocation === 'instructor'
+      ? '67 Ridge Drive, Toronto, ON'
+      : (document.getElementById('own-address').value.trim() || 'Your pool');
+
+    document.getElementById('sum-duration').textContent = slot.duration + ' minutes';
+    document.getElementById('sum-date').textContent = dateLabel;
+    document.getElementById('sum-time').textContent = timeLabel;
+    document.getElementById('sum-location').textContent = locLabel;
+    document.getElementById('sum-price').textContent = '$' + slot.price;
+    document.getElementById('summary-card').classList.add('show');
+  }
+
+  // ─── SUBMIT ───────────────────────────────────────────────────────────────
+  async function submitBooking() {
+    const name  = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+    const errEl = document.getElementById('form-error');
+
+    if (!name || !email || !phone) {
+      errEl.textContent = 'Please fill in your name, email, and phone number.';
+      errEl.classList.add('show'); return;
+    }
+    if (!email.includes('@')) {
+      errEl.textContent = 'Please enter a valid email address.';
+      errEl.classList.add('show'); return;
+    }
+
+    const slot = allSlots.find(s => s.id === selectedTime);
+    const address = selectedLocation === 'own' ? document.getElementById('own-address').value.trim() : '';
+
+    if (selectedLocation === 'own' && !address) {
+      errEl.textContent = 'Please enter your pool address.';
+      errEl.classList.add('show'); return;
+    }
+
+    errEl.classList.remove('show');
+    const btn = document.getElementById('btn-book');
+    btn.disabled = true; btn.textContent = 'Booking…';
+
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: slot.date, time: slot.time, duration: slot.duration,
+          name, email, phone, location: selectedLocation, address
+        })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Something went wrong. Please try again.';
+        errEl.classList.add('show');
+        btn.disabled = false; btn.textContent = '✓ Confirm Booking';
+        if (res.status === 409) { await fetchSlots(); renderTimeSlots(); }
+        return;
+      }
+
+      // Mark slot as booked locally
+      const idx = allSlots.findIndex(s => s.id === selectedTime);
+      if (idx > -1) allSlots[idx].booked = true;
+
+      showModal(data.booking, slot);
+      resetForm();
+      if (currentUser) loadMyBookings();
+    } catch (e) {
+      errEl.textContent = 'Network error. Please check your connection and try again.';
+      errEl.classList.add('show');
+      btn.disabled = false; btn.textContent = '✓ Confirm Booking';
+    }
+  }
+
+  // ─── MODAL ────────────────────────────────────────────────────────────────
+  function showModal(booking, slot) {
+    const d = new Date(slot.date + 'T12:00:00');
+    const dateLabel = d.toLocaleDateString('en-CA', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    const [h, m] = slot.time.split(':');
+    const hour = parseInt(h);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const h12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+
+    document.getElementById('modal-details').innerHTML = `
+      <div class="modal-row"><span>Booking ID</span><span>${booking.id}</span></div>
+      <div class="modal-row"><span>Name</span><span>${booking.name}</span></div>
+      <div class="modal-row"><span>Date</span><span>${dateLabel}</span></div>
+      <div class="modal-row"><span>Time</span><span>${h12}:${m} ${ampm}</span></div>
+      <div class="modal-row"><span>Duration</span><span>${slot.duration} minutes</span></div>
+      <div class="modal-row"><span>Location</span><span>${booking.address}</span></div>
+      <div class="modal-row"><span>Total</span><span style="color:var(--ocean);font-weight:800">$${booking.price}</span></div>
+    `;
+    document.getElementById('modal-bg').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modal-bg').classList.remove('show');
+    goStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetForm() {
+    selectedDuration = null; selectedDate = null; selectedTime = null; selectedLocation = null;
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-email').value = '';
+    document.getElementById('f-phone').value = '';
+    document.getElementById('own-address').value = '';
+    document.getElementById('btn-book').disabled = false;
+    document.getElementById('btn-book').textContent = '✓ Confirm Booking';
+  }
+</script>
+</body>
+</html>

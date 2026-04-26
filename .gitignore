@@ -1,0 +1,6 @@
+node_modules/
+data/users.json
+data/bookings.json
+data/blocked-dates.json
+.DS_Store
+*.log

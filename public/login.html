@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — SwimPro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:#03045e; --blue:#0077b6; --ocean:#0096c7; --aqua:#00b4d8; --sky:#48cae4;
+      --foam:#caf0f8; --pale:#f0f9ff; --white:#fff;
+      --gray-100:#f3f4f6; --gray-200:#e5e7eb; --gray-300:#d1d5db;
+      --gray-500:#6b7280; --gray-700:#374151; --gray-900:#111827;
+      --green:#10b981; --red:#ef4444;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(160deg, var(--navy) 0%, #014f86 55%, var(--ocean) 100%);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 24px; position: relative; overflow: hidden;
+    }
+
+    /* Bubbles */
+    .bubble {
+      position: fixed; border-radius: 50%;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+      pointer-events: none; animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(100vh) scale(1); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: .5; }
+      100% { transform: translateY(-20vh) scale(1.3); opacity: 0; }
+    }
+
+    .card {
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(20px);
+      border-radius: 24px; padding: 52px 48px;
+      max-width: 440px; width: 100%;
+      box-shadow: 0 32px 80px rgba(3,4,94,.35);
+      position: relative; z-index: 2;
+      animation: slideUp .4s ease both;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+    .logo { text-align: center; margin-bottom: 32px; }
+    .logo-icon { font-size: 3rem; display: block; margin-bottom: 10px; }
+    .logo-name { font-size: 1.5rem; font-weight: 900; color: var(--navy); letter-spacing: -1px; }
+    .logo-sub  { font-size: .82rem; color: var(--gray-500); margin-top: 4px; }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--gray-100); border-radius: 12px; padding: 4px; margin-bottom: 32px; }
+    .tab { padding: 11px; border-radius: 9px; border: none; background: transparent; font-family: inherit; font-size: .88rem; font-weight: 600; color: var(--gray-500); cursor: pointer; transition: all .2s; }
+    .tab.active { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+    /* Form */
+    .form { display: none; }
+    .form.active { display: block; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: .82rem; font-weight: 600; color: var(--gray-700); margin-bottom: 7px; }
+    .field input {
+      width: 100%; padding: 13px 16px; border-radius: 12px;
+      border: 2px solid var(--gray-200); background: var(--gray-100);
+      font-family: inherit; font-size: .95rem; color: var(--gray-900);
+      transition: all .2s; outline: none;
+    }
+    .field input:focus { border-color: var(--aqua); background: #fff; box-shadow: 0 0 0 4px rgba(0,180,216,.1); }
+    .field input.error { border-color: var(--red); }
+
+    .btn-submit {
+      width: 100%; padding: 15px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, var(--ocean), var(--aqua));
+      color: #fff; font-weight: 800; font-size: .98rem; cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 6px 20px rgba(0,150,199,.35);
+      transition: transform .22s, box-shadow .22s; letter-spacing: .2px;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,150,199,.45); }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .error-box {
+      background: #fef2f2; border: 1px solid #fecaca; color: var(--red);
+      padding: 11px 16px; border-radius: 10px; font-size: .84rem; font-weight: 500;
+      margin-bottom: 18px; display: none;
+    }
+    .error-box.show { display: block; }
+
+    .divider { text-align: center; margin: 24px 0 20px; color: var(--gray-300); font-size: .82rem; position: relative; }
+    .divider::before, .divider::after {
+      content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--gray-200);
+    }
+    .divider::before { left: 0; } .divider::after { right: 0; }
+
+    .back-link { display: block; text-align: center; margin-top: 24px; font-size: .85rem; color: var(--gray-500); text-decoration: none; transition: color .2s; }
+    .back-link:hover { color: var(--ocean); }
+
+    .success-box {
+      text-align: center; display: none; animation: fadeIn .3s ease;
+    }
+    .success-box.show { display: block; }
+    .success-icon { font-size: 3.5rem; margin-bottom: 16px; animation: pop .4s ease; }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    .success-box h2 { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .success-box p { color: var(--gray-500); font-size: .9rem; }
+  </style>
+</head>
+<body>
+
+<script>
+  // Spawn background bubbles
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const s = Math.random()*50+12;
+    b.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;bottom:-100px;animation-duration:${Math.random()*12+10}s;animation-delay:${Math.random()*-20}s;`;
+    document.body.appendChild(b);
+  }
+</script>
+
+<div class="card">
+  <div class="logo">
+    <span class="logo-icon">🏊</span>
+    <div class="logo-name">SwimPro</div>
+    <div class="logo-sub">Swimming Lessons · Toronto, ON</div>
+  </div>
+
+  <div id="main-content">
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="tab" id="tab-register" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <div class="error-box" id="err-box"></div>
+
+    <!-- LOGIN -->
+    <div class="form active" id="form-login">
+      <div class="field">
+        <label for="l-email">Email</label>
+        <input type="email" id="l-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')submitLogin()" />
+      </div>
+      <div class="field">
+        <label for="l-pass">Password</label>
+        <input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')submitLogin()" />
+      </div>
+      <button class="btn-submit" id="btn-login" onclick="submitLogin()">Sign In →</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="form" id="form-register">
+      <div class="field">
+        <label for="r-name">Full Name</label>
+        <input type="text" id="r-name" placeholder="Jane Smith" />
+      </div>
+      <div class="field">
+        <label for="r-email">Email</label>
+        <input type="email" id="r-email" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label for="r-pass">Password <span style="color:#9ca3af;font-weight:400">(min 6 characters)</span></label>
+        <input type="password" id="r-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')submitRegister()" />
+      </div>
+      <button class="btn-submit" id="btn-register" onclick="submitRegister()">Create Account →</button>
+    </div>
+  </div>
+
+  <div class="success-box" id="success-box">
+    <div class="success-icon">🎉</div>
+    <h2 id="success-title">Welcome back!</h2>
+    <p id="success-msg">Redirecting you now…</p>
+  </div>
+
+  <a class="back-link" href="/">← Back to SwimPro</a>
+</div>
+
+<script>
+  // Check URL for tab param
+  const params = new URLSearchParams(location.search);
+  if (params.get('tab') === 'register') switchTab('register');
+
+  // If already logged in, redirect
+  fetch('/api/auth/me').then(r=>r.json()).then(d => {
+    if (d.user) redirect(d.user.role);
+  });
+
+  function switchTab(tab) {
+    document.getElementById('tab-login').classList.toggle('active', tab==='login');
+    document.getElementById('tab-register').classList.toggle('active', tab==='register');
+    document.getElementById('form-login').classList.toggle('active', tab==='login');
+    document.getElementById('form-register').classList.toggle('active', tab==='register');
+    document.getElementById('err-box').classList.remove('show');
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('err-box');
+    el.textContent = msg; el.classList.add('show');
+  }
+
+  function redirect(role) {
+    const redir = params.get('redirect');
+    if (redir === 'instructor' && role === 'instructor') window.location.href = '/instructor.html';
+    else window.location.href = '/';
+  }
+
+  function showSuccess(name, role) {
+    document.getElementById('main-content').style.display = 'none';
+    const box = document.getElementById('success-box');
+    box.classList.add('show');
+    document.getElementById('success-title').textContent = `Welcome, ${name.split(' ')[0]}! 👋`;
+    document.getElementById('success-msg').textContent = role === 'instructor'
+      ? 'Taking you to your instructor portal…'
+      : 'Taking you back to SwimPro…';
+    setTimeout(() => redirect(role), 1200);
+  }
+
+  async function submitLogin() {
+    const email = document.getElementById('l-email').value.trim();
+    const pass  = document.getElementById('l-pass').value;
+    if (!email || !pass) { showError('Please enter your email and password.'); return; }
+    const btn = document.getElementById('btn-login');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    document.getElementById('err-box').classList.remove('show');
+    try {
+      const res  = await fetch('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email,password:pass}) });
+      const data = await res.json();
+      if (!res.ok) { showError(data.error); btn.disabled=false; btn.textContent='Sign In →'; return; }
+      showSuccess(data.user.name, data.user.role);
+    } catch { showError('Connection error. Please try again.'); btn.disabled=false; btn.textContent='Sign In →'; }
+  }
+
+  async function submitRegister() {
+    const name  = document.getElementById('r-name').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const pass  = document.getElementById('r-pass').value;
+    if (!name||!email||!pass) { showError('Please fill in all fields.'); return; }
+    const btn = document.getElementById('btn-register');
+    btn.disabled = true; btn.textContent = 'Creating account…';
+    document.getElementById('err-box').classList.remove('show');
+    try {
+      const res  = await fetch('/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name,email,password:pass}) });
+      const data = await res.json();
+      if (!res.ok) { showError(data.error); btn.disabled=false; btn.textContent='Create Account →'; return; }
+      showSuccess(data.user.name, data.user.role);
+    } catch { showError('Connection error. Please try again.'); btn.disabled=false; btn.textContent='Create Account →'; }
+  }
+</script>
+</body>
+</html>

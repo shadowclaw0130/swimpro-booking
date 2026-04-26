@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instructor Portal — SwimPro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:#03045e; --blue:#0077b6; --ocean:#0096c7; --aqua:#00b4d8; --sky:#48cae4;
+      --pale:#f0f9ff; --white:#fff;
+      --gray-50:#f9fafb; --gray-100:#f3f4f6; --gray-200:#e5e7eb;
+      --gray-300:#d1d5db; --gray-500:#6b7280; --gray-700:#374151; --gray-900:#111827;
+      --green:#10b981; --green-bg:#d1fae5; --green-text:#065f46;
+      --red:#ef4444;   --red-bg:#fee2e2;   --red-text:#991b1b;
+      --yellow:#f59e0b;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--pale); color: var(--gray-900); }
+
+    /* ── NAV ── */
+    .nav {
+      background: var(--navy); padding: 18px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand { color: #fff; font-weight: 900; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+    .nav-brand small { font-weight: 400; opacity: .55; font-size: .8rem; }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-name  { color: rgba(255,255,255,.75); font-size: .85rem; }
+    .nav-link  { color: var(--sky); font-size: .85rem; font-weight: 600; text-decoration: none; }
+    .btn-logout {
+      padding: 8px 20px; border-radius: 50px; border: 1px solid rgba(255,255,255,.2);
+      background: transparent; color: rgba(255,255,255,.75);
+      font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+    /* ── TABS ── */
+    .tab-bar {
+      background: #fff; border-bottom: 1px solid var(--gray-200);
+      display: flex; padding: 0 40px; gap: 0;
+    }
+    .tab-btn {
+      padding: 18px 28px; border: none; background: transparent;
+      font-family: inherit; font-size: .9rem; font-weight: 600; color: var(--gray-500);
+      cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px;
+      transition: all .2s;
+    }
+    .tab-btn.active { color: var(--ocean); border-bottom-color: var(--aqua); }
+    .tab-btn:hover:not(.active) { color: var(--gray-700); }
+
+    /* ── MAIN ── */
+    .main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── AVAILABILITY ── */
+    .avail-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .avail-header h2 { font-size: 1.4rem; font-weight: 800; color: var(--navy); }
+    .legend { display: flex; gap: 20px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; color: var(--gray-600); }
+    .legend-dot { width: 16px; height: 16px; border-radius: 4px; }
+    .legend-dot.avail  { background: var(--green-bg); border: 2px solid var(--green); }
+    .legend-dot.blocked { background: var(--red-bg); border: 2px solid var(--red); }
+    .legend-dot.off    { background: var(--gray-100); border: 2px solid var(--gray-200); }
+    .legend-dot.booked-dot { background: #fef3c7; border: 2px solid var(--yellow); }
+
+    .cal-tip {
+      background: rgba(0,180,216,.08); border: 1px solid rgba(0,180,216,.2);
+      border-radius: 12px; padding: 14px 20px; margin-bottom: 28px;
+      font-size: .87rem; color: var(--ocean); font-weight: 500;
+    }
+
+    .months-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px; }
+    .month-card {
+      background: #fff; border-radius: 16px; padding: 28px;
+      box-shadow: 0 4px 16px rgba(0,119,182,.08); border: 1px solid var(--gray-100);
+    }
+    .month-title { font-size: 1rem; font-weight: 800; color: var(--navy); text-align: center; margin-bottom: 20px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; }
+    .day-label { text-align: center; font-size: .68rem; font-weight: 700; color: var(--gray-400); padding: 4px 0; text-transform: uppercase; }
+    .day-cell {
+      aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-size: .8rem; font-weight: 600;
+      cursor: pointer; transition: all .18s; position: relative; border: 2px solid transparent;
+      user-select: none;
+    }
+    .day-cell.empty    { cursor: default; }
+    .day-cell.past     { opacity: .35; cursor: not-allowed; background: var(--gray-50); color: var(--gray-400); }
+    .day-cell.off-day  { background: var(--gray-50); color: var(--gray-300); cursor: not-allowed; border-color: var(--gray-100); }
+    .day-cell.available {
+      background: var(--green-bg); color: var(--green-text); border-color: #6ee7b7;
+    }
+    .day-cell.available:hover { background: #a7f3d0; border-color: var(--green); transform: scale(1.05); box-shadow: 0 4px 12px rgba(16,185,129,.2); }
+    .day-cell.blocked {
+      background: var(--red-bg); color: var(--red-text); border-color: #fca5a5;
+    }
+    .day-cell.blocked:hover { background: #fecaca; border-color: var(--red); transform: scale(1.05); box-shadow: 0 4px 12px rgba(239,68,68,.2); }
+    .day-cell .booking-badge {
+      position: absolute; top: 2px; right: 2px;
+      background: var(--yellow); color: #78350f;
+      font-size: .55rem; font-weight: 800; padding: 1px 4px; border-radius: 4px;
+      line-height: 1.4;
+    }
+    .day-cell .day-num { font-size: .82rem; font-weight: 700; }
+    .day-cell .day-status { font-size: .6rem; font-weight: 600; opacity: .8; margin-top: 1px; }
+
+    .saving-indicator {
+      position: fixed; bottom: 24px; right: 24px; z-index: 100;
+      background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 50px;
+      font-size: .84rem; font-weight: 600; display: none;
+      box-shadow: 0 8px 24px rgba(3,4,94,.3); animation: slideUp .25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+    /* ── BOOKINGS TAB ── */
+    .bookings-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .bookings-header h2 { font-size: 1.4rem; font-weight: 800; color: var(--navy); }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: #fff; border-radius: 14px; padding: 20px 24px; box-shadow: 0 4px 12px rgba(0,119,182,.08); }
+    .stat-card .s-num { font-size: 2rem; font-weight: 900; color: var(--navy); }
+    .stat-card .s-lbl { font-size: .78rem; color: var(--gray-500); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; margin-top: 4px; }
+    .booking-cards { display: grid; gap: 14px; }
+    .bk-card {
+      background: #fff; border-radius: 14px; padding: 20px 24px;
+      box-shadow: 0 2px 10px rgba(0,119,182,.07); border: 1px solid var(--gray-100);
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+      transition: box-shadow .2s;
+    }
+    .bk-card:hover { box-shadow: 0 6px 20px rgba(0,119,182,.12); }
+    .bk-card.past { opacity: .55; }
+    .bk-name { font-weight: 700; color: var(--navy); font-size: .95rem; }
+    .bk-meta { font-size: .82rem; color: var(--gray-500); margin-top: 4px; display: flex; gap: 16px; flex-wrap: wrap; }
+    .bk-meta span { display: flex; align-items: center; gap: 5px; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 50px;
+      font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+    }
+    .badge-30   { background: #e0f2fe; color: #0369a1; }
+    .badge-60   { background: var(--green-bg); color: var(--green-text); }
+    .badge-own  { background: #ede9fe; color: #5b21b6; }
+    .badge-inst { background: #fef3c7; color: #92400e; }
+    .bk-price   { font-size: 1.1rem; font-weight: 900; color: var(--ocean); }
+    .btn-cancel {
+      padding: 8px 16px; border-radius: 8px; border: 1px solid #fecaca;
+      background: #fef2f2; color: var(--red); font-size: .78rem; font-weight: 600;
+      cursor: pointer; transition: all .18s; white-space: nowrap;
+    }
+    .btn-cancel:hover { background: var(--red); color: #fff; border-color: var(--red); }
+    .bk-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .empty-state { text-align: center; padding: 64px; color: var(--gray-400); }
+    .empty-state span { font-size: 3rem; display: block; margin-bottom: 16px; }
+    .btn-refresh {
+      padding: 8px 20px; border-radius: 50px; border: 2px solid var(--gray-200);
+      background: #fff; color: var(--gray-700); font-weight: 600; font-size: .82rem; cursor: pointer; transition: all .2s;
+    }
+    .btn-refresh:hover { border-color: var(--aqua); color: var(--ocean); }
+
+    .spinner { width: 32px; height: 32px; border: 3px solid var(--gray-200); border-top-color: var(--aqua); border-radius: 50%; animation: spin .8s linear infinite; margin: 40px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">🏊 SwimPro <small>Instructor Portal</small></div>
+  <div class="nav-right">
+    <span class="nav-name" id="nav-name"></span>
+    <a class="nav-link" href="/">← Main Site</a>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab-btn active" id="tab-avail-btn" onclick="switchTab('avail')">📅 Availability</button>
+  <button class="tab-btn" id="tab-book-btn"  onclick="switchTab('bookings')">📋 Bookings</button>
+</div>
+
+<div class="main">
+
+  <!-- AVAILABILITY PANEL -->
+  <div class="tab-panel active" id="panel-avail">
+    <div class="avail-header">
+      <h2>Manage Your Availability</h2>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot avail"></div> Available</div>
+        <div class="legend-item"><div class="legend-dot blocked"></div> Blocked (day off)</div>
+        <div class="legend-item"><div class="legend-dot booked-dot"></div> Has bookings</div>
+        <div class="legend-item"><div class="legend-dot off"></div> Scheduled off</div>
+      </div>
+    </div>
+    <div class="cal-tip">💡 Click any future date to toggle it between <strong>available</strong> and <strong>blocked</strong>. Blocked dates are hidden from clients instantly.</div>
+    <div class="months-grid" id="months-grid">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- BOOKINGS PANEL -->
+  <div class="tab-panel" id="panel-bookings">
+    <div class="bookings-header">
+      <h2>All Bookings</h2>
+      <button class="btn-refresh" onclick="loadBookings()">↻ Refresh</button>
+    </div>
+    <div class="stats-row" id="stats-row"></div>
+    <div class="booking-cards" id="booking-cards">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="saving-indicator" id="saving-indicator">✓ Saved</div>
+
+<script>
+  let currentUser = null;
+  let blockedDates = new Set();
+  let allBookings  = [];
+  let config = null;
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  (async function init() {
+    const res  = await fetch('/api/auth/me');
+    const data = await res.json();
+    if (!data.user || data.user.role !== 'instructor') {
+      window.location.href = '/login.html?redirect=instructor'; return;
+    }
+    currentUser = data.user;
+    document.getElementById('nav-name').textContent = `Hi, ${data.user.name.split(' ')[0]}!`;
+    await Promise.all([loadConfig(), loadBlocked(), loadBookings()]);
+    renderCalendars();
+  })();
+
+  async function loadConfig() {
+    const r = await fetch('/api/slots');
+    const slots = await r.json();
+    // Derive which days of week are in schedule from slot data
+    // We'll re-fetch config via a trick — check which days have slots in next 7 days
+    config = { scheduledDays: new Set(slots.map(s => new Date(s.date+'T12:00:00').getDay())) };
+  }
+
+  async function loadBlocked() {
+    const r = await fetch('/api/instructor/blocked');
+    const data = await r.json();
+    blockedDates = new Set(data);
+  }
+
+  async function loadBookings() {
+    const r    = await fetch('/api/admin/bookings');
+    allBookings = await r.json();
+    renderBookings();
+  }
+
+  // ── TAB SWITCH ─────────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.getElementById('panel-avail').classList.toggle('active', tab==='avail');
+    document.getElementById('panel-bookings').classList.toggle('active', tab==='bookings');
+    document.getElementById('tab-avail-btn').classList.toggle('active', tab==='avail');
+    document.getElementById('tab-book-btn').classList.toggle('active', tab==='bookings');
+  }
+
+  // ── CALENDARS ──────────────────────────────────────────────────────────────
+  function renderCalendars() {
+    const grid = document.getElementById('months-grid');
+    grid.innerHTML = '';
+    const today = new Date(); today.setHours(0,0,0,0);
+    const bookingDates = new Map();
+    allBookings.forEach(b => {
+      bookingDates.set(b.date, (bookingDates.get(b.date)||0)+1);
+    });
+
+    for (let m = 0; m < 3; m++) {
+      const d = new Date(today.getFullYear(), today.getMonth()+m, 1);
+      grid.appendChild(buildMonthCard(d, today, bookingDates));
+    }
+  }
+
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS   = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+  function buildMonthCard(firstDay, today, bookingDates) {
+    const card = document.createElement('div');
+    card.className = 'month-card';
+    const year = firstDay.getFullYear(), month = firstDay.getMonth();
+    card.innerHTML = `<div class="month-title">${MONTHS[month]} ${year}</div>`;
+
+    const grid = document.createElement('div');
+    grid.className = 'cal-grid';
+
+    DAYS.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'day-label'; el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const startDow = new Date(year, month, 1).getDay();
+    for (let i = 0; i < startDow; i++) {
+      const el = document.createElement('div'); el.className = 'day-cell empty';
+      grid.appendChild(el);
+    }
+
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(year, month, d);
+      const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dow = dateObj.getDay();
+      const isPast = dateObj < today;
+      const isOff  = !config?.scheduledDays?.has(dow);
+      const isBlocked = blockedDates.has(ds);
+      const bookingCount = bookingDates.get(ds) || 0;
+
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+
+      if (isPast) {
+        cell.classList.add('past');
+      } else if (isOff) {
+        cell.classList.add('off-day');
+      } else if (isBlocked) {
+        cell.classList.add('blocked');
+        cell.onclick = () => toggleDate(ds, false);
+      } else {
+        cell.classList.add('available');
+        cell.onclick = () => toggleDate(ds, true);
+      }
+
+      cell.innerHTML = `<span class="day-num">${d}</span>`;
+      if (!isPast && !isOff) {
+        cell.innerHTML += `<span class="day-status">${isBlocked ? '✕ off' : '✓ on'}</span>`;
+      }
+      if (bookingCount > 0 && !isPast) {
+        cell.innerHTML += `<span class="booking-badge">${bookingCount}</span>`;
+      }
+
+      grid.appendChild(cell);
+    }
+
+    card.appendChild(grid);
+    return card;
+  }
+
+  // ── TOGGLE DATE ─────────────────────────────────────────────────────────────
+  async function toggleDate(date, isCurrentlyAvailable) {
+    const shouldBlock = isCurrentlyAvailable; // if available → block it; if blocked → unblock it
+    if (shouldBlock) blockedDates.add(date); else blockedDates.delete(date);
+    renderCalendars(); // optimistic update
+
+    const indicator = document.getElementById('saving-indicator');
+    indicator.textContent = '⏳ Saving…'; indicator.style.display = 'block';
+
+    try {
+      const res = await fetch('/api/instructor/blocked', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date, blocked: shouldBlock })
+      });
+      if (res.ok) {
+        indicator.textContent = shouldBlock ? '✕ Date blocked' : '✓ Date available';
+        setTimeout(() => { indicator.style.display = 'none'; }, 1800);
+      } else {
+        // Revert
+        if (shouldBlock) blockedDates.delete(date); else blockedDates.add(date);
+        renderCalendars();
+        indicator.textContent = '⚠ Error saving';
+        setTimeout(() => { indicator.style.display = 'none'; }, 2000);
+      }
+    } catch {
+      if (shouldBlock) blockedDates.delete(date); else blockedDates.add(date);
+      renderCalendars();
+      indicator.style.display = 'none';
+    }
+  }
+
+  // ── BOOKINGS ────────────────────────────────────────────────────────────────
+  function renderBookings() {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const upcoming = allBookings.filter(b => b.date >= todayStr);
+    const past     = allBookings.filter(b => b.date < todayStr);
+    const revenue  = upcoming.reduce((s,b) => s+b.price, 0);
+
+    document.getElementById('stats-row').innerHTML = `
+      <div class="stat-card"><div class="s-num">${upcoming.length}</div><div class="s-lbl">Upcoming</div></div>
+      <div class="stat-card"><div class="s-num">$${revenue}</div><div class="s-lbl">Upcoming Revenue</div></div>
+      <div class="stat-card"><div class="s-num">${allBookings.length}</div><div class="s-lbl">Total All-Time</div></div>
+      <div class="stat-card"><div class="s-num">${allBookings.filter(b=>b.location==='own').length}</div><div class="s-lbl">Travel Lessons</div></div>
+    `;
+
+    const cards = document.getElementById('booking-cards');
+    if (allBookings.length === 0) {
+      cards.innerHTML = `<div class="empty-state"><span>📅</span><p>No bookings yet — share your site to get started!</p></div>`;
+      return;
+    }
+
+    const rows = [...upcoming.map(b=>bookingCard(b,false)), ...past.map(b=>bookingCard(b,true))].join('');
+    cards.innerHTML = rows || `<div class="empty-state"><span>📅</span><p>No bookings.</p></div>`;
+  }
+
+  function bookingCard(b, isPast) {
+    const d = new Date(b.date+'T12:00:00');
+    const dateLabel = d.toLocaleDateString('en-CA', { weekday:'long', month:'short', day:'numeric', year:'numeric' });
+    const [h,m] = b.time.split(':');
+    const hour = parseInt(h), ampm = hour>=12?'PM':'AM', h12 = hour>12?hour-12:hour||12;
+    return `
+      <div class="bk-card ${isPast?'past':''}">
+        <div>
+          <div class="bk-name">${b.name} <span class="badge badge-${b.duration}">${b.duration}min</span></div>
+          <div class="bk-meta">
+            <span>📅 ${dateLabel}</span>
+            <span>🕐 ${h12}:${m} ${ampm}</span>
+            <span class="badge badge-${b.location==='instructor'?'inst':'own'}">${b.location==='instructor'?'🏊 Your pool':'🏠 Their pool'}</span>
+            <span style="color:#6b7280;font-size:.8rem">${b.address}</span>
+          </div>
+          <div class="bk-meta" style="margin-top:6px"><span>📧 ${b.email}</span><span>📞 ${b.phone}</span></div>
+        </div>
+        <div class="bk-actions">
+          <div class="bk-price">$${b.price}</div>
+          ${!isPast ? `<button class="btn-cancel" onclick="cancelBooking('${b.id}')">Cancel</button>` : ''}
+        </div>
+      </div>`;
+  }
+
+  async function cancelBooking(id) {
+    if (!confirm('Cancel this booking?')) return;
+    const res = await fetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+    if (res.ok) { await loadBookings(); renderCalendars(); }
+  }
+
+  async function logout() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    window.location.href = '/login.html';
+  }
+</script>
+</body>
+</html>
